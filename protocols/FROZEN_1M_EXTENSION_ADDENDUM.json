@@ -1,0 +1,113 @@
+{
+  "protocol_name": "Order-27 1M Extension Addendum",
+  "status": "FROZEN BEFORE INSPECTION OF 1M RESULTS",
+  "created_utc": "2026-09-21T17:01:20.241287+00:00",
+  "parent_protocol": "/content/drive/MyDrive/neural_algorithm_selection/neural-algorithm-selection/results/order27_confirmatory_seed32/FROZEN_CONFIRMATORY_PROTOCOL.json",
+  "cohort": {
+    "groups": [
+      "H27",
+      "M27"
+    ],
+    "initialization_seeds": "32-95",
+    "models_per_group": 64,
+    "fixed_split_seed": 100032,
+    "train_fraction": 0.7,
+    "starting_horizon": 250000,
+    "extension_horizon": 1000000
+  },
+  "logging_cadence": {
+    "metrics_every_steps": 500,
+    "structure_every_steps": 500,
+    "causal_every_steps": 5000,
+    "progress_every_steps": 5000,
+    "note": "Cadence is held constant through 1M so that the frozen 3-consecutive-causal-checkpoint criterion retains the same meaning."
+  },
+  "primary_long_horizon_event": {
+    "metric": "test_acc",
+    "threshold": 0.8,
+    "definition": "first passage at or above threshold",
+    "censoring_horizon": 1000000
+  },
+  "causal_transition": {
+    "component": "rho3 nonlinear real-stable block",
+    "metric": "test_acc_delta",
+    "threshold_lte": -0.05,
+    "required_consecutive_checkpoints": 3,
+    "causal_checkpoint_spacing_steps": 5000,
+    "persistence_span_steps": 10000
+  },
+  "behavioral_transition": {
+    "metric": "test_acc",
+    "threshold_gte": 0.5,
+    "definition": "first passage"
+  },
+  "anticipatory_P3": {
+    "primary_target": "success by 1M",
+    "old_confirmatory_target_retained": "success by 250k",
+    "lead_grid_steps": [
+      5000,
+      10000,
+      20000,
+      30000,
+      40000,
+      50000
+    ],
+    "pair_censor_time": "minimum H27/M27 first-passage time to exact accuracy 0.50",
+    "eligibility": "alignment observation must occur strictly before pair censor time",
+    "report_n_at_each_lead": true,
+    "multiple_time_correction": "max-stat permutation across eligible lead grid"
+  },
+  "threshold_robustness_map": {
+    "status": "descriptive robustness analysis",
+    "causal_thresholds": [
+      -0.05,
+      -0.1,
+      -0.2,
+      -0.3,
+      -0.5
+    ],
+    "behavior_thresholds": [
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "inferential_rule": "No minimum-p selection or per-cell inferential claims. Frozen (-0.05, 0.50) remains primary."
+  },
+  "long_horizon_primary_analysis": {
+    "kaplan_meier": true,
+    "greenwood_confidence_bands": true,
+    "report_numbers_at_risk": true,
+    "event_fraction_horizons": [
+      250000,
+      500000,
+      750000,
+      1000000
+    ],
+    "group_timing_comparison": "RMST through 1M",
+    "pairing": "Seed-paired bootstrap confidence interval and within-seed label-swap permutation",
+    "plain_log_rank_primary": false,
+    "reason": "Potential non-proportional hazards and differing long-horizon event fractions."
+  },
+  "secondary_analysis": {
+    "mixture_cure_model": "secondary only",
+    "interpretation": "Any inferred cure/non-susceptible fraction is operational at the finite 1M observation horizon."
+  },
+  "post_grokking_stability": {
+    "report_first_passage": true,
+    "report_peak_exact": true,
+    "report_final_exact": true,
+    "report_peak_to_final_drop": true,
+    "inspect_causal_structure_decay": true
+  },
+  "quotient_only_analysis": {
+    "description": "Runs not reaching exact success may still generalize on G/Z(G). They will be described as quotient-only generalizers when supported by their quotient performance.",
+    "rho3_interference": "Analyze test_quotient_acc_delta after rho3 ablation longitudinally within eventually successful models."
+  },
+  "decision_rules_for_framing": {
+    "if_strict_threshold_map_supports_precedence": "Causal reorganization precedes behavioral generalization.",
+    "if_only_weak_causal_thresholds_precede": "The onset of nonlinear causal dependence precedes substantial behavioral generalization.",
+    "if_most_250k_failures_transition_by_1M": "Frame primarily as variation in grokking time and mechanistic maturation, not permanent basin membership.",
+    "if_large_plateau_remains_at_1M": "Report persistent quotient-only trajectories through the 1M observation horizon."
+  }
+}

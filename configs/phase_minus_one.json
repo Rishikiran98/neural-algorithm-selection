@@ -1,0 +1,16 @@
+{
+  "reference_baseline": {
+    "train_fraction": 0.4,
+    "d_embed": 256,
+    "d_hidden": 128,
+    "steps": 250000,
+    "lr": 0.001,
+    "weight_decay": 1.0,
+    "betas": [0.9, 0.98],
+    "bias": false,
+    "tied_embeddings": false
+  },
+  "groups": ["D8", "H27"],
+  "screen_train_fractions": [0.3, 0.4, 0.5, 0.7, 0.9],
+  "num_models_per_cell_after_viability": 32
+}
