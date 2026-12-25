@@ -1,0 +1,71 @@
+{
+  "status": "CONFIRMATORY - frozen before viewing replication outcomes",
+  "discovery_cohort": {
+    "init_seeds": "0-31",
+    "fixed_split_seed": 100000
+  },
+  "replication_cohort": {
+    "init_seeds": "32-95",
+    "num_models_per_group": 64,
+    "fixed_split_seed": 100032,
+    "groups": [
+      "H27",
+      "M27"
+    ]
+  },
+  "training": {
+    "train_fraction": 0.7,
+    "steps": 250000,
+    "d_embed": 256,
+    "d_hidden": 128,
+    "lr": 0.001,
+    "weight_decay": 1.0,
+    "betas": [
+      0.9,
+      0.98
+    ],
+    "log_every": 500,
+    "structure_every": 500,
+    "causal_every": 5000
+  },
+  "frozen_analysis_definitions": {
+    "success_threshold_exact": 0.8,
+    "causal_transition": {
+      "nonlinear_exact_ablation_delta_lte": -0.05,
+      "required_consecutive_checkpoints": 3
+    },
+    "behavioral_transition_exact_threshold": 0.5,
+    "nonlinear_block": "rho3 real-stable block",
+    "linear_family": "all nontrivial linear real-stable chi blocks"
+  },
+  "confirmatory_predictions": [
+    {
+      "id": "P1",
+      "prediction": "Quotient generalization occurs broadly and earlier than exact generalization."
+    },
+    {
+      "id": "P2",
+      "prediction": "Simple t=0 nonlinear-irrep energy is not a useful predictor of eventual basin membership."
+    },
+    {
+      "id": "P3",
+      "prediction": "Dynamic nonlinear alignment becomes predictive during optimization."
+    },
+    {
+      "id": "P4",
+      "prediction": "Among successful runs, sustained nonlinear causal dependence precedes crossing 50% exact held-out accuracy under the frozen causal-transition definition."
+    },
+    {
+      "id": "P5",
+      "prediction": "At the final checkpoint, nonlinear rho3 ablation strongly damages oracle-quotient fiber accuracy while leaving quotient accuracy approximately unchanged."
+    },
+    {
+      "id": "P6",
+      "prediction": "At the final checkpoint, combined nontrivial-linear ablation strongly damages quotient accuracy while having little effect on oracle-quotient fiber accuracy."
+    },
+    {
+      "id": "P7",
+      "prediction": "Paired H27 and M27 outcomes need not agree for the same initialization."
+    }
+  ]
+}
