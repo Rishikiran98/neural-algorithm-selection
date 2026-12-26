@@ -15,7 +15,7 @@ Main result, confirmatory cohort (64 networks per group, one shared train/test s
 
 ```
 src/algoselect/        groups, isotypic projectors, model, training, causal ablations
-tests/                 unit tests (28)
+tests/                 unit tests (47)
 protocols/             frozen confirmatory protocol and 1M addendum (+ SHA-256)
 scripts/
   run_discovery.sh       discovery cohort: seeds 0-31, split 100000, 250k steps
@@ -27,6 +27,7 @@ scripts/
   legacy/                earlier pilot scripts, not used in the paper
 notebooks/
   grokking_analysis.ipynb        every analysis in the paper, with saved outputs
+  multisplit_experiment.ipynb    multi-split replication (planned; no results yet)
   sample_size_sweep_archive.ipynb  unfinished sample-size sweep (no results reported)
 results/derived/       small derived files: first-passage times, Figure 1, slope trace
 docs/PROJECT_HISTORY.md  original project README from the pilot phase
@@ -38,7 +39,7 @@ Python ≥ 3.10.
 
 ```bash
 pip install -e .
-pytest            # 28 tests
+pytest            # 47 tests
 ```
 
 Training was run on a single Colab GPU. Each model in a cohort is trained as part of one vectorized ensemble.
@@ -54,6 +55,16 @@ DEVICE=cuda bash scripts/run_extension_1m.sh    # results/order27_confirmatory_s
 Training settings for every run: AdamW, learning rate 1e-3, weight decay 1.0, β = (0.9, 0.98), full-batch cross-entropy, embedding width 256, hidden width 128, 70% training split (510 of 729 pairs). Metrics are logged every 500 steps and ablation effects every 5,000 steps.
 
 Numerical results depend on hardware. A 1,000-step CPU run of seeds 32–33 matches the saved GPU run's exact accuracy and is within 0.03 on quotient accuracy. Results are not bitwise identical.
+
+## Multi-split replication (planned, no results yet)
+
+`protocols/MULTISPLIT_PROTOCOL.json` specifies a follow-up with 16 data splits × 8 initializations for H27, M27 and the three abelian groups of order 27. It measures how much earlier the quotient generalizes than random groupings of the answers. Run it on a Colab GPU with `notebooks/multisplit_experiment.ipynb`, or from the command line:
+
+```bash
+python -m algoselect.multisplit --benchmark     # estimate the time first
+python -m algoselect.multisplit                 # results/multisplit/, resumes if interrupted
+python -m algoselect.multisplit_analysis        # frozen analysis
+```
 
 ## Reproduce the analyses
 
