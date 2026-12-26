@@ -140,11 +140,10 @@ def report(result: dict, protocol: dict, digest: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def plot_curves(root: Path, protocol: dict, path: Path):
+def plot_curves(root: Path, groups: list[str], protocol: dict, path: Path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    groups = [g for g in protocol["design"]["groups"] if (root / g / "metrics.npz").exists()]
     fig, axes = plt.subplots(1, len(groups), figsize=(2.6 * len(groups), 2.8), sharey=True, squeeze=False)
     for ax, g in zip(axes[0], groups):
         with np.load(root / g / "metrics.npz") as f:
@@ -190,7 +189,7 @@ def main():
     (root / "analysis.json").write_text(json.dumps(result, indent=2))
     text = report(result, protocol, digest)
     (root / "REPORT.md").write_text(text)
-    plot_curves(root, protocol, root / "curves.png")
+    plot_curves(root, [s["group"] for s in result["summary"]], protocol, root / "curves.png")
     print(text)
 
 

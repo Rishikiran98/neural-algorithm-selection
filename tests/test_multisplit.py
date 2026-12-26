@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 import torch
 
+from algoselect import multisplit_analysis
 from algoselect.groups import make_group
-from algoselect.model import EnsembleGroupMLP
 from algoselect.multisplit import (
     Run, load_protocol, order3_subgroups, quotient_partitions, random_partitions, train_group,
 )
@@ -143,3 +143,18 @@ def test_unfinished_run_is_not_analyzed(small, tmp_path):
     table = run_table(path, small, "x")
     assert len(table) == 4 and (table["quotient_step"] <= table["random_step"].max()).all()
     assert json.loads(table.to_json())
+
+
+def test_figure_leaves_out_groups_the_report_skips(small, tmp_path, monkeypatch):
+    path = tmp_path / "small.json"
+    path.write_text(json.dumps(small))
+    protocol, digest = load_protocol(path)
+    out = tmp_path / "out"
+    train_group("H27", protocol, digest, out, verbose=False)
+    train_group("M27", protocol, "another protocol", out, verbose=False)
+    train_group("Z27", protocol, digest, out, steps=10, verbose=False)
+    plotted = []
+    monkeypatch.setattr(multisplit_analysis, "plot_curves", lambda root, groups, *rest: plotted.extend(groups))
+    monkeypatch.setattr("sys.argv", ["analysis", "--protocol", str(path), "--results-dir", str(out)])
+    multisplit_analysis.main()
+    assert plotted == ["H27"]
