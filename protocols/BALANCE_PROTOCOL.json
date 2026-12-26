@@ -1,0 +1,69 @@
+{
+  "title": "Does the balance of rho3 and linear features decide exact generalization?",
+  "status": "CONFIRMATORY - frozen when merged to main, before any run with these seeds",
+  "written": "2026-12-26",
+  "motivation": "In H27 and M27 every run learns the quotient but only about a quarter reach 80% exact accuracy by 250,000 steps. Removing rho3 input features prevents exact accuracy by construction, so removal cannot show what drives success. This experiment instead changes how strongly rho3 or linear input features are learned after the quotient stage, without changing the outputs at that moment.",
+  "prior_exploratory_data": "A CPU pilot on 2026-12-26 ran all six arms on H27 and two arms (none, rho3_up) on M27, with 16 runs per arm (init seeds 3000-3015, split seeds 103000-103015) to step 70,000. rho3_up raised mean exact accuracy by 0.17 (H27) and 0.12 (M27) and lowered quotient accuracy by 0.28 and 0.25. At most one run per arm reached 80% exact accuracy. The multi-split experiment then found 33/128 (H27) and 34/128 (M27) successes by 250,000 steps. Both informed this design. Neither is part of this cohort.",
+  "design": {
+    "groups": ["H27", "M27"],
+    "arms": {
+      "none": {"rho3": 1, "linear": 1, "label": "No change"},
+      "rho3_up": {"rho3": 2, "linear": 1, "label": "ρ₃ ×2"},
+      "rho3_down": {"rho3": 0.5, "linear": 1, "label": "ρ₃ ×½"},
+      "linear_up": {"rho3": 1, "linear": 2, "label": "Linear ×2"},
+      "linear_down": {"rho3": 1, "linear": 0.5, "label": "Linear ×½"},
+      "both_up": {"rho3": 2, "linear": 2, "label": "Both ×2"}
+    },
+    "split_seeds": [400000, 400001, 400002, 400003, 400004, 400005, 400006, 400007, 400008, 400009, 400010, 400011, 400012, 400013, 400014, 400015],
+    "init_seeds": [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007],
+    "crossing": "Every split is combined with every initialization, giving 128 runs per arm and group. All arms of a group branch from the same 128 networks at the change step.",
+    "intervention": "At the change step, the chosen feature family is multiplied by its factor in the forward pass and the stored embeddings are divided by the same factor, so outputs do not change at that step. Every arm restarts AdamW there, including the arm with no change."
+  },
+  "training": {
+    "train_fraction": 0.7,
+    "steps": 250000,
+    "change_step": 10000,
+    "d_embed": 256,
+    "d_hidden": 128,
+    "lr": 0.001,
+    "weight_decay": 1.0,
+    "betas": [0.9, 0.98],
+    "log_every": 500,
+    "snapshot_every": 50000,
+    "save_every": 25000
+  },
+  "measures": {
+    "threshold": 0.8,
+    "success": "A run succeeds if held-out exact accuracy is at least 0.8 at any logged step up to 250,000.",
+    "check_step": 70000,
+    "random_partition_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "unit_of_analysis": "The split. Values are averaged over the 8 initializations within each split and compared with the no-change arm on the same split, so n = 16 per comparison."
+  },
+  "tests": [
+    {
+      "id": "C1",
+      "question": "Does strengthening or weakening rho3 learning change the share of runs that succeed?",
+      "criterion": "Four main comparisons: rho3_up and rho3_down against none, in each group. Exact two-sided sign-flip tests on the 16 paired split differences, Holm-corrected over the four. A change is detected when the corrected p-value is below 0.05. No direction is predicted, because a rho3 learning bottleneck and rho3 interference imply opposite signs.",
+      "alpha": 0.05
+    },
+    {
+      "id": "C2",
+      "question": "Does the pilot's effect on the quotient replicate?",
+      "criterion": "rho3_up lowers held-out quotient accuracy at step 70,000 in both groups. One-sided exact sign-flip test on split differences, each p-value below 0.01.",
+      "alpha": 0.01
+    },
+    {
+      "id": "C3",
+      "question": "Is feature balance, rather than overall scale, what matters?",
+      "criterion": "Assessed only in a group where C1 detects a change. For each detected change, the matching linear arm (linear_down for rho3_up, linear_up for rho3_down) must change success in the same direction, and both_up must change it by less in absolute size. This is a consistency check on the estimates, not a significance test."
+    }
+  ],
+  "sensitivity": "With about 26% of unchanged runs succeeding, each main comparison should detect a change of about 18 percentage points with 80% power. This is an approximation that treats runs as independent, which the split-to-split spread in the multi-split experiment supports.",
+  "rules": [
+    "Every run stays in the denominator. No run, split, seed or arm is dropped or replaced.",
+    "A run interrupted by the machine resumes from its last saved state with the same settings.",
+    "If an arm cannot be completed, tests that need it are reported as incomplete.",
+    "Results are reported whatever their direction. No detected change is reported as such, with its interval, and not as evidence of no effect.",
+    "Analyses not listed here are labelled exploratory."
+  ]
+}

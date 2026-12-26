@@ -15,7 +15,7 @@ Main result, confirmatory cohort (64 networks per group, one shared train/test s
 
 ```
 src/algoselect/        groups, isotypic projectors, model, training, causal ablations
-tests/                 unit tests (48)
+tests/                 unit tests (64)
 protocols/             frozen confirmatory protocol and 1M addendum (+ SHA-256)
 scripts/
   run_discovery.sh       discovery cohort: seeds 0-31, split 100000, 250k steps
@@ -27,6 +27,7 @@ scripts/
   legacy/                earlier pilot scripts, not used in the paper
 notebooks/
   grokking_analysis.ipynb        every analysis in the paper, with saved outputs
+  balance_experiment.ipynb       cause experiment on feature balance (planned; no results yet)
   multisplit_experiment.ipynb    multi-split replication (planned; no results yet)
   sample_size_sweep_archive.ipynb  unfinished sample-size sweep (no results reported)
 results/derived/       small derived files: first-passage times, Figure 1, slope trace
@@ -39,7 +40,7 @@ Python ≥ 3.10.
 
 ```bash
 pip install -e .
-pytest            # 48 tests
+pytest            # 64 tests
 ```
 
 Training was run on a single Colab GPU. Each model in a cohort is trained as part of one vectorized ensemble.
@@ -65,6 +66,10 @@ python -m algoselect.multisplit --benchmark     # estimate the time first
 python -m algoselect.multisplit                 # results/multisplit/, resumes if interrupted
 python -m algoselect.multisplit_analysis        # frozen analysis
 ```
+
+## Cause experiment (planned, no results yet)
+
+`protocols/BALANCE_PROTOCOL.json` tests whether the balance between ρ₃ and linear input features decides which H27 and M27 runs reach exact generalization. At step 10,000 it changes how strongly a feature family is learned without changing the network's outputs at that step. Run it with `notebooks/balance_experiment.ipynb`, or with `python -m algoselect.balance` and then `python -m algoselect.balance_analysis`.
 
 ## Reproduce the analyses
 
