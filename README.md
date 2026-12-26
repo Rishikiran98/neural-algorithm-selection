@@ -28,9 +28,9 @@ scripts/
 notebooks/
   grokking_analysis.ipynb        every analysis in the paper, with saved outputs
   balance_experiment.ipynb       cause experiment on feature balance (planned; no results yet)
-  multisplit_experiment.ipynb    multi-split replication (planned; no results yet)
+  multisplit_experiment.ipynb    multi-split replication
   sample_size_sweep_archive.ipynb  unfinished sample-size sweep (no results reported)
-results/derived/       small derived files: first-passage times, Figure 1, slope trace
+results/derived/       small derived files: first-passage times, Figure 1, slope trace, multi-split results
 docs/PROJECT_HISTORY.md  original project README from the pilot phase
 ```
 
@@ -57,9 +57,19 @@ Training settings for every run: AdamW, learning rate 1e-3, weight decay 1.0, β
 
 Numerical results depend on hardware. A 1,000-step CPU run of seeds 32–33 matches the saved GPU run's exact accuracy and is within 0.03 on quotient accuracy. Results are not bitwise identical.
 
-## Multi-split replication (planned, no results yet)
+## Multi-split replication
 
-`protocols/MULTISPLIT_PROTOCOL.json` specifies a follow-up with 16 data splits × 8 initializations for H27, M27 and the three abelian groups of order 27. It measures how much earlier the quotient generalizes than random groupings of the answers. Run it on a Colab GPU with `notebooks/multisplit_experiment.ipynb`, or from the command line:
+`protocols/MULTISPLIT_PROTOCOL.json` specifies a follow-up with 16 data splits × 8 initializations for H27, M27 and the three abelian groups of order 27. It measures the *specific lead*: how many steps earlier the quotient reaches 80% held-out accuracy than random groupings of the answers do. All three frozen predictions passed (run on 26 December 2026):
+
+| | H27 | M27 | Z27 | Z9×Z3 | Z3×Z3×Z3 |
+| --- | --- | --- | --- | --- | --- |
+| Reached 90% quotient | 128/128 | 128/128 | 128/128 | 128/128 | 128/128 |
+| Reached 80% exact by 250k steps | 33/128 | 34/128 | 128/128 | 128/128 | 128/128 |
+| Mean specific lead (steps) | 219,706 | 209,123 | 57 | 236 | 61 |
+
+The H27 and M27 leads are lower bounds, because runs that never cross are assigned the 250,000-step horizon. The report, per-run table and figure are in `results/derived/multisplit/`.
+
+Run it on a Colab GPU with `notebooks/multisplit_experiment.ipynb`, or from the command line:
 
 ```bash
 python -m algoselect.multisplit --benchmark     # estimate the time first
