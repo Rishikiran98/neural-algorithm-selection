@@ -15,7 +15,7 @@ Main result, confirmatory cohort (64 networks per group, one shared train/test s
 
 ```
 src/algoselect/        groups, isotypic projectors, model, training, causal ablations
-tests/                 unit tests (47)
+tests/                 unit tests (48)
 protocols/             frozen confirmatory protocol and 1M addendum (+ SHA-256)
 scripts/
   run_discovery.sh       discovery cohort: seeds 0-31, split 100000, 250k steps
@@ -39,7 +39,7 @@ Python ≥ 3.10.
 
 ```bash
 pip install -e .
-pytest            # 47 tests
+pytest            # 48 tests
 ```
 
 Training was run on a single Colab GPU. Each model in a cohort is trained as part of one vectorized ensemble.
