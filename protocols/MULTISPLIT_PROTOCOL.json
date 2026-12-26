@@ -1,0 +1,72 @@
+{
+  "title": "Multi-split replication with abelian controls",
+  "status": "CONFIRMATORY - frozen when merged to main, before any run with these seeds",
+  "written": "2026-12-26",
+  "motivation": "The earlier confirmatory cohort used one data split and no control group. In addition, exact accuracy can never exceed quotient accuracy, so the order of the two crossings at one threshold is guaranteed and is not evidence. This protocol tests the length of the lead against random groupings of the answers, across independent splits, with abelian groups of the same order as controls.",
+  "prior_exploratory_data": "A CPU pilot on 2026-12-26 trained H27, M27, Z27 and Z3xZ3xZ3 for 30,000 steps with 16 runs per group (init seeds 1000-1015, split seeds 101000-101015). It informed the design and thresholds below and is not part of this cohort. Z9xZ3 was not run in the pilot.",
+  "design": {
+    "groups": ["H27", "M27", "Z27", "Z9xZ3", "Z3xZ3xZ3"],
+    "nonabelian": ["H27", "M27"],
+    "abelian": ["Z27", "Z9xZ3", "Z3xZ3xZ3"],
+    "split_seeds": [300000, 300001, 300002, 300003, 300004, 300005, 300006, 300007, 300008, 300009, 300010, 300011, 300012, 300013, 300014, 300015],
+    "init_seeds": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007],
+    "crossing": "Every split is combined with every initialization, giving 128 runs per group. The same splits and initializations are used for all groups."
+  },
+  "training": {
+    "train_fraction": 0.7,
+    "steps": 250000,
+    "d_embed": 256,
+    "d_hidden": 128,
+    "lr": 0.001,
+    "weight_decay": 1.0,
+    "betas": [0.9, 0.98],
+    "log_every": 500,
+    "snapshot_every": 10000,
+    "save_every": 25000
+  },
+  "measures": {
+    "threshold": 0.8,
+    "crossing": "First logged step at which held-out accuracy is at least the threshold. A run that never crosses is assigned the horizon of 250,000 steps.",
+    "quotient": "For H27 and M27, accuracy on cosets of the center. For abelian groups, the earliest crossing over the quotients by every subgroup of order 3, which is the choice most favorable to finding an early quotient stage.",
+    "random_grouping": "The mean crossing step over 20 random partitions of the 27 elements into nine triples.",
+    "random_partition_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "specific_lead": "Random-grouping crossing step minus quotient crossing step, per run. It measures how much earlier the group's own quotient generalizes than an arbitrary grouping of the same size.",
+    "unit_of_analysis": "The split. Values are averaged over the 8 initializations within each split before testing, so n = 16 per group."
+  },
+  "predictions": [
+    {
+      "id": "R1",
+      "prediction": "The quotient leads by a wide margin in both non-abelian groups.",
+      "criterion": "For H27 and M27 separately, at least 14 of 16 split means of the specific lead are at least 20,000 steps.",
+      "min_lead_steps": 20000,
+      "min_splits": 14
+    },
+    {
+      "id": "R2",
+      "prediction": "Abelian groups of the same order show no comparable stage.",
+      "criterion": "For each abelian group separately, at least 14 of 16 split means of the specific lead are at most 5,000 steps.",
+      "max_lead_steps": 5000,
+      "min_splits": 14
+    },
+    {
+      "id": "R3",
+      "prediction": "The specific lead is larger in each non-abelian group than in each abelian group.",
+      "criterion": "Six contrasts, paired by split. Each uses an exact one-sided sign-flip test on the 16 paired differences in split means, Holm-corrected. All six corrected p-values must be below 0.01.",
+      "alpha": 0.01
+    }
+  ],
+  "reported_without_prediction": [
+    "Share of runs that reach 80% exact accuracy by 250,000 steps, with 95% intervals from resampling splits",
+    "Share of runs that reach 90% quotient accuracy, the criterion used in the earlier paper",
+    "Between-split and within-split spread of the specific lead",
+    "Mean accuracy curves for every group"
+  ],
+  "rules": [
+    "Every run stays in the denominator. No run, split or seed is dropped or replaced.",
+    "A run interrupted by the machine resumes from its last saved state with the same settings.",
+    "If a group cannot be completed, it is reported as incomplete and no verdict is given for predictions that need it.",
+    "All three predictions are reported whether they pass or fail.",
+    "Analyses not listed here are labelled exploratory."
+  ],
+  "planned_extension": "H27 and M27 may be continued to 1,000,000 steps from their saved states. The extension estimates late exact success only and does not change the verdicts above."
+}

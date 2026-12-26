@@ -126,9 +126,34 @@ def m27() -> FiniteGroup:
     return FiniteGroup("M27", elems, mul, (0, 0))
 
 
+def abelian(name: str, moduli: Sequence[int]) -> FiniteGroup:
+    """Direct product of cyclic groups, written additively."""
+    elems = tuple(product(*(range(n) for n in moduli)))
+
+    def mul(a, b):
+        return tuple((i + j) % n for i, j, n in zip(a, b, moduli))
+
+    return FiniteGroup(name, elems, mul, (0,) * len(moduli))
+
+
+def z27() -> FiniteGroup:
+    return abelian("Z27", (27,))
+
+
+def z9xz3() -> FiniteGroup:
+    return abelian("Z9xZ3", (9, 3))
+
+
+def z3xz3xz3() -> FiniteGroup:
+    return abelian("Z3xZ3xZ3", (3, 3, 3))
+
+
 def make_group(name: str) -> FiniteGroup:
     key = name.lower().replace("_", "").replace("-", "")
-    mapping = {"d8": d8, "q8": q8, "h27": h27, "m27": m27}
+    mapping = {
+        "d8": d8, "q8": q8, "h27": h27, "m27": m27,
+        "z27": z27, "z9xz3": z9xz3, "z3xz3xz3": z3xz3xz3,
+    }
     if key not in mapping:
         raise KeyError(f"Unknown group {name}. Choose from {sorted(mapping)}")
     return mapping[key]()
