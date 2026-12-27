@@ -1,0 +1,92 @@
+{
+  "summary": [
+    {
+      "group": "H27",
+      "runs": 128,
+      "median_quotient_step": 3500.0,
+      "reached_quotient_90": 128,
+      "reached_exact": 33,
+      "exact_share_low": 0.1875,
+      "exact_share_high": 0.328125,
+      "mean_specific_lead": 219705.6640625,
+      "between_split_sd": 17775.080183932994,
+      "within_split_sd": 47827.87422771471
+    },
+    {
+      "group": "M27",
+      "runs": 128,
+      "median_quotient_step": 3000.0,
+      "reached_quotient_90": 128,
+      "reached_exact": 34,
+      "exact_share_low": 0.203125,
+      "exact_share_high": 0.3203125,
+      "mean_specific_lead": 209122.8515625,
+      "between_split_sd": 20458.44918030093,
+      "within_split_sd": 65539.84597579465
+    },
+    {
+      "group": "Z27",
+      "runs": 128,
+      "median_quotient_step": 3000.0,
+      "reached_quotient_90": 128,
+      "reached_exact": 128,
+      "exact_share_low": 1.0,
+      "exact_share_high": 1.0,
+      "mean_specific_lead": 56.640625,
+      "between_split_sd": 72.76956888871887,
+      "within_split_sd": 175.8005644810524
+    },
+    {
+      "group": "Z9xZ3",
+      "runs": 128,
+      "median_quotient_step": 2000.0,
+      "reached_quotient_90": 128,
+      "reached_exact": 128,
+      "exact_share_low": 1.0,
+      "exact_share_high": 1.0,
+      "mean_specific_lead": 236.1328125,
+      "between_split_sd": 92.05388445486244,
+      "within_split_sd": 258.17882831995416
+    },
+    {
+      "group": "Z3xZ3xZ3",
+      "runs": 128,
+      "median_quotient_step": 1500.0,
+      "reached_quotient_90": 128,
+      "reached_exact": 128,
+      "exact_share_low": 1.0,
+      "exact_share_high": 1.0,
+      "mean_specific_lead": 61.328125,
+      "between_split_sd": 67.5836191167406,
+      "within_split_sd": 109.7415550493048
+    }
+  ],
+  "predictions": {
+    "R1": {
+      "verdict": "PASS",
+      "splits_meeting_criterion": {
+        "H27": 16,
+        "M27": 16
+      }
+    },
+    "R2": {
+      "verdict": "PASS",
+      "splits_meeting_criterion": {
+        "Z27": 16,
+        "Z9xZ3": 16,
+        "Z3xZ3xZ3": 16
+      }
+    },
+    "R3": {
+      "verdict": "PASS",
+      "holm_p": {
+        "H27 > Z27": 9.1552734375e-05,
+        "H27 > Z9xZ3": 9.1552734375e-05,
+        "H27 > Z3xZ3xZ3": 9.1552734375e-05,
+        "M27 > Z27": 9.1552734375e-05,
+        "M27 > Z9xZ3": 9.1552734375e-05,
+        "M27 > Z3xZ3xZ3": 9.1552734375e-05
+      }
+    }
+  }
+}
