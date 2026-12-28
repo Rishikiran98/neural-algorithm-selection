@@ -1,0 +1,73 @@
+{
+  "title": "Does the quotient lead hold at other network widths and training fractions?",
+  "status": "CONFIRMATORY - frozen when merged to main, before any run with these seeds",
+  "written": "2026-12-28",
+  "motivation": "The multi-split experiment used one hidden width (128) and one training fraction (0.7). This small test changes one of them at a time and asks whether the quotient still leads by a wide margin in H27 and M27 and not in an abelian group of the same order.",
+  "prior_exploratory_data": "A CPU pilot on 2026-12-28 trained 8 runs per setting (split seeds 104000-104003, init seeds 5000-5001) for 6,000 to 20,000 steps. H27 and Z9xZ3 were run at all four conditions below and at a training fraction of 0.5, and M27 and Z27 at width_64 and fraction_60 only. The quotient emerged before exact accuracy in H27 and M27, and Z9xZ3 reached 80% exact accuracy in all runs of the four conditions. Narrower networks and smaller fractions learned the quotient more slowly. A fraction of 0.5 was left out because some Z9xZ3 runs did not reach 80% exact accuracy in the pilot, so the control would be uninformative. The pilot is not part of this cohort.",
+  "design": {
+    "groups": ["H27", "M27", "Z9xZ3"],
+    "nonabelian": ["H27", "M27"],
+    "abelian": ["Z9xZ3"],
+    "control_choice": "Z9xZ3 had the largest mean specific lead of the three abelian groups in the multi-split experiment, so it is the hardest control to pass.",
+    "conditions": {
+      "width_64": {"label": "Width 64", "d_hidden": 64},
+      "width_256": {"label": "Width 256", "d_hidden": 256},
+      "fraction_60": {"label": "60% training split", "train_fraction": 0.6},
+      "fraction_80": {"label": "80% training split", "train_fraction": 0.8}
+    },
+    "split_seeds": [500000, 500001, 500002, 500003, 500004, 500005, 500006, 500007],
+    "init_seeds": [6000, 6001, 6002, 6003, 6004, 6005, 6006, 6007],
+    "crossing": "Every split is combined with every initialization, giving 64 runs per group and condition, 768 in total."
+  },
+  "training": {
+    "train_fraction": 0.7,
+    "steps": {"H27": 250000, "M27": 250000, "Z9xZ3": 50000},
+    "d_embed": 256,
+    "d_hidden": 128,
+    "lr": 0.001,
+    "weight_decay": 1.0,
+    "betas": [0.9, 0.98],
+    "log_every": 500,
+    "snapshot_every": 10000,
+    "save_every": 25000
+  },
+  "measures": {
+    "threshold": 0.8,
+    "crossing": "First logged step at which held-out accuracy is at least the threshold. A run that never crosses is assigned its group's horizon (250,000 steps for H27 and M27, 50,000 for Z9xZ3).",
+    "quotient": "For H27 and M27, accuracy on cosets of the center. For Z9xZ3, the earliest crossing over the quotients by every subgroup of order 3.",
+    "random_partition_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "specific_lead": "Mean crossing step over 20 random partitions of the 27 elements into nine triples, minus the quotient crossing step, per run. Same definition as in the multi-split experiment.",
+    "unit_of_analysis": "The split. Values are averaged over the 8 initializations within each split, so n = 8 per group and condition."
+  },
+  "predictions": [
+    {
+      "id": "G1",
+      "prediction": "The quotient leads by a wide margin in both non-abelian groups.",
+      "criterion": "In each condition, for H27 and M27 separately, at least 7 of 8 split means of the specific lead are at least 20,000 steps.",
+      "min_lead_steps": 20000,
+      "min_splits": 7
+    },
+    {
+      "id": "G2",
+      "prediction": "The abelian control learns the exact answer and shows no comparable stage.",
+      "criterion": "In each condition, for Z9xZ3, at least 7 of 8 splits have a mean specific lead of at most 5,000 steps and at least 75% of runs reaching 80% exact accuracy within the horizon. The second part stops a control that never learns from passing with a lead of zero.",
+      "max_lead_steps": 5000,
+      "min_exact_share": 0.75,
+      "min_splits": 7
+    }
+  ],
+  "verdicts": "Each prediction gets a verdict in each condition. The finding is said to hold in a condition only if G1 and G2 both pass there. All eight verdicts are reported.",
+  "reported_without_prediction": [
+    "Share of runs that reach 80% exact accuracy within the horizon, with 95% intervals from resampling splits",
+    "Share of runs that reach 90% quotient accuracy",
+    "Mean accuracy curves for every group and condition"
+  ],
+  "rules": [
+    "Every run stays in the denominator. No run, split, seed or condition is dropped or replaced.",
+    "A run interrupted by the machine resumes from its last saved state with the same settings.",
+    "If a group cannot be completed in a condition, predictions that need it are reported as incomplete there.",
+    "Results are reported whatever their direction.",
+    "Success shares may be compared with the multi-split experiment only descriptively, because the splits and initializations differ.",
+    "Analyses not listed here are labelled exploratory."
+  ]
+}
