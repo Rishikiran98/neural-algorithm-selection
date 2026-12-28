@@ -29,6 +29,7 @@ notebooks/
   grokking_analysis.ipynb        every analysis in the paper, with saved outputs
   balance_experiment.ipynb       cause experiment on feature balance
   multisplit_experiment.ipynb    multi-split replication
+  generality_experiment.ipynb    other widths and training fractions (planned; no results yet)
   sample_size_sweep_archive.ipynb  unfinished sample-size sweep (no results reported)
 results/derived/       small derived files: first-passage times, Figure 1, slope trace, multi-split and cause-experiment results
 docs/PROJECT_HISTORY.md  original project README from the pilot phase
@@ -40,7 +41,7 @@ Python ≥ 3.10.
 
 ```bash
 pip install -e .
-pytest            # 64 tests
+pytest            # 71 tests
 ```
 
 Training was run on a single Colab GPU. Each model in a cohort is trained as part of one vectorized ensemble.
@@ -89,6 +90,10 @@ python -m algoselect.multisplit_analysis        # frozen analysis
 The four main comparisons are ρ₃ ×2 and ρ₃ ×½ against no change in each group. The two in bold are the detected changes (corrected p = 0.0029 and 0.00049). So the balance matters in both groups, but in opposite directions. The frozen consistency check for balance rather than overall scale held in both. The other arms were not tested for significance, and the comparison between groups is exploratory. The report, per-run table and figure are in `results/derived/balance/`.
 
 Run it with `notebooks/balance_experiment.ipynb`, or with `python -m algoselect.balance` and then `python -m algoselect.balance_analysis`.
+
+## Generality test (planned, no results yet)
+
+`protocols/GENERALITY_PROTOCOL.json` tests whether the quotient lead holds at other settings. Four conditions each change one setting of the multi-split experiment: hidden width 64 or 256, or a 60% or 80% training split. H27, M27 and Z9×Z3 get 8 splits × 8 initializations per condition. Run it with `notebooks/generality_experiment.ipynb`, or with `python -m algoselect.generality` and then `python -m algoselect.generality_analysis`.
 
 ## Reproduce the analyses
 
