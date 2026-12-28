@@ -27,10 +27,10 @@ scripts/
   legacy/                earlier pilot scripts, not used in the paper
 notebooks/
   grokking_analysis.ipynb        every analysis in the paper, with saved outputs
-  balance_experiment.ipynb       cause experiment on feature balance (planned; no results yet)
+  balance_experiment.ipynb       cause experiment on feature balance
   multisplit_experiment.ipynb    multi-split replication
   sample_size_sweep_archive.ipynb  unfinished sample-size sweep (no results reported)
-results/derived/       small derived files: first-passage times, Figure 1, slope trace, multi-split results
+results/derived/       small derived files: first-passage times, Figure 1, slope trace, multi-split and cause-experiment results
 docs/PROJECT_HISTORY.md  original project README from the pilot phase
 ```
 
@@ -77,9 +77,18 @@ python -m algoselect.multisplit                 # results/multisplit/, resumes i
 python -m algoselect.multisplit_analysis        # frozen analysis
 ```
 
-## Cause experiment (planned, no results yet)
+## Cause experiment
 
-`protocols/BALANCE_PROTOCOL.json` tests whether the balance between ρ₃ and linear input features decides which H27 and M27 runs reach exact generalization. At step 10,000 it changes how strongly a feature family is learned without changing the network's outputs at that step. Run it with `notebooks/balance_experiment.ipynb`, or with `python -m algoselect.balance` and then `python -m algoselect.balance_analysis`.
+`protocols/BALANCE_PROTOCOL.json` tests whether the balance between ρ₃ and linear input features decides which H27 and M27 runs reach exact generalization. At step 10,000 it changes how strongly a feature family is learned without changing the network's outputs at that step. Results (27 December 2026), as runs out of 128 that reached 80% exact accuracy by 250k steps:
+
+| | No change | ρ₃ ×2 | ρ₃ ×½ | Linear ×2 | Linear ×½ | Both ×2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| H27 | 23 | **3** | 21 | 34 | 2 | 22 |
+| M27 | 31 | 29 | **4** | 16 | 20 | 35 |
+
+The four main comparisons are ρ₃ ×2 and ρ₃ ×½ against no change in each group. The two in bold are the detected changes (corrected p = 0.0029 and 0.00049). So the balance matters in both groups, but in opposite directions. The frozen consistency check for balance rather than overall scale held in both. The other arms were not tested for significance, and the comparison between groups is exploratory. The report, per-run table and figure are in `results/derived/balance/`.
+
+Run it with `notebooks/balance_experiment.ipynb`, or with `python -m algoselect.balance` and then `python -m algoselect.balance_analysis`.
 
 ## Reproduce the analyses
 
